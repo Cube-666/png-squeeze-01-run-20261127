@@ -507,14 +507,14 @@ function encodePng(rgba: Uint8Array, width: number, height: number): Uint8Array 
       8 + 25 + 12 + (form.plte === null ? 0 : 12 + form.plte.length) + (form.trns === null ? 0 : 12 + form.trns.length);
     const candidates = filterCandidates(form.samples, width, height, form.bpp, form.filters);
     // Two-stage screening (zlib is the bottleneck: 86% of the wall in a
-    // profile): every candidate at level 6, the best two at level 9.
+    // profile): every candidate at level 6, the best three at level 9.
     const screened = candidates.map(({ raw }) => ({
       raw,
       bytes: deflateSync(raw, ZLIB_SCREEN).length,
     }));
     screened.sort((a, b) => a.bytes - b.bytes);
     let formBest: { raw: Uint8Array; stream: Uint8Array; bytes: number } | null = null;
-    for (const { raw } of screened.slice(0, 2)) {
+    for (const { raw } of screened.slice(0, 3)) {
       const z = deflateSync(raw, ZLIB_BEST);
       const bytes = z.length + overhead;
       if (formBest === null || bytes < formBest.bytes) {
